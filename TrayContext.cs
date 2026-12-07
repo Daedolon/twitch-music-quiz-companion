@@ -31,6 +31,9 @@ public sealed class TrayContext : ApplicationContext
 
         _icon = new NotifyIcon { Icon = LoadIcon(), ContextMenuStrip = menu, Visible = true, Text = AppInfo.Title };
 
+        if (IsLaunchWithWindows()) SetLaunchWithWindows(true);   // keep the Run entry pointing here and carrying --startup
+        if (!settings.LaunchedAtStartup) ShowStartNotice();
+
         _monitor.StateChanged += _ => _ui.Post(_ => UpdateStatus(), null);
         _server.ClientsChanged += () => _ui.Post(_ => UpdateStatus(), null);
 
@@ -51,6 +54,18 @@ public sealed class TrayContext : ApplicationContext
         UpdateStatus();
     }
 
+    /// <summary>Windows drops a balloon requested before the icon has settled in the tray, so wait a moment.</summary>
+    private void ShowStartNotice()
+    {
+        var delay = new System.Windows.Forms.Timer { Interval = 1500 };
+        delay.Tick += (_, _) =>
+        {
+            delay.Dispose();
+            _icon.ShowBalloonTip(10000, AppInfo.Title, "Running in the system tray.", ToolTipIcon.None);
+        };
+        delay.Start();
+    }
+
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const int MaxTooltipLength = 63;   // NotifyIcon.Text limit
 
@@ -64,7 +79,7 @@ public sealed class TrayContext : ApplicationContext
     private static void SetLaunchWithWindows(bool on)
     {
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (on && Environment.ProcessPath is { } exe) k.SetValue(AppInfo.Id, $"\"{exe}\"");
+        if (on && Environment.ProcessPath is { } exe) k.SetValue(AppInfo.Id, $"\"{exe}\" {AppInfo.StartupArgument}");
         else k.DeleteValue(AppInfo.Id, throwOnMissingValue: false);
     }
 

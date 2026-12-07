@@ -7,4 +7,6 @@ internal static class AppInfo
     /// <summary>Name shown in dialogs and the tray tooltip.</summary>
     public const string Title = "Music Quiz Companion";
     public const string Spotify = "Spotify";
+    /// <summary>Command-line flag the Windows Run entry passes, so a start at sign-in can stay quiet.</summary>
+    public const string StartupArgument = "--startup";
 }

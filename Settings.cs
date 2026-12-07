@@ -14,6 +14,9 @@ public sealed class Settings
     /// <summary>The app whose media session is preferred (matched against the app id). Falls back to the system's current session.</summary>
     public string PreferredPlayer { get; init; } = AppInfo.Spotify;
 
+    /// <summary>True when Windows started the app at sign-in (the Run entry passes --startup).</summary>
+    public bool LaunchedAtStartup { get; init; }
+
     private sealed class FileModel
     {
         public int? Port { get; set; }
@@ -51,6 +54,6 @@ public sealed class Settings
         if (port is < 1024 or > 65535) throw new ArgumentException($"Port {port} is not allowed (use 1024-65535).");
         var normalized = origins.Select(OriginPolicy.Normalize).Where(o => o != null).Select(o => o!).Distinct().ToList();
         if (normalized.Count == 0) throw new ArgumentException("No valid allowed origins configured.");
-        return new Settings { Port = port, AllowedOrigins = normalized, PreferredPlayer = player };
+        return new Settings { Port = port, AllowedOrigins = normalized, PreferredPlayer = player, LaunchedAtStartup = args.Contains(AppInfo.StartupArgument) };
     }
 }
