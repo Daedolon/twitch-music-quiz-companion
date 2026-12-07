@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace MusicQuizCompanion;
 
-/// <summary>The whole UI: a tray icon with a status line and Quit.</summary>
+/// <summary>The whole UI: a tray icon with a status menu, a launch notification and the Launch with Windows option.</summary>
 public sealed class TrayContext : ApplicationContext
 {
     private readonly NotifyIcon _icon;
@@ -20,7 +20,7 @@ public sealed class TrayContext : ApplicationContext
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(_status);
-        menu.Items.Add(new ToolStripMenuItem($"Allowed site(s): {string.Join(", ", settings.AllowedOrigins)}") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem($"Accepts pages from: {string.Join(", ", settings.AllowedOrigins)}") { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
         var launch = new ToolStripMenuItem("Launch with Windows") { Checked = IsLaunchWithWindows(), CheckOnClick = true };
         launch.CheckedChanged += (_, _) => SetLaunchWithWindows(launch.Checked);
