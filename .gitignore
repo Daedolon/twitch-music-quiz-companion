@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+dist/
+*.zip
+
+# Per-user and IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local settings, secrets and test output
+.env
+.env.*
+settings.json
+self-test.txt
+TestResults/
+*.log
+
+# Python cache (icon script)
+__pycache__/
+*.py[cod]
+
+# OS files
+.DS_Store
+Thumbs.db
